@@ -110,7 +110,7 @@ public class LoginView {
         loginBtn.setOnAction(e -> attemptLogin(emailField.getText(), passwordField.getText()));
 
         // Demo Quick Login Section (6 buttons for fast role switching)
-        Label demoTitle = new Label("Demo Quick Login (One-Click Role Entry / 答辩快捷登录)");
+        Label demoTitle = new Label("Demo Quick Login (One-Click Role Switch)");
         demoTitle.setStyle("-fx-font-weight: bold; -fx-text-fill: #2d3748;");
 
         GridPane quickGrid = new GridPane();

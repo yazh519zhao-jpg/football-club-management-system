@@ -31,7 +31,7 @@ import java.time.format.DateTimeFormatter;
 /**
  * Read-only Club & Tournament Overview tab visible to all authenticated roles.
  * Clearly demonstrates NFR-02 medical privacy: only HealthCoach sees real medical notes;
- * all other roles see "*** 仅限队医查看 ***".
+ * all other roles see "*** Restricted: HealthCoach Only ***".
  */
 public class OverviewTab {
 

@@ -1,7 +1,7 @@
 /* Clean modern desktop styling for Football Club & Tournament Management System */
 
 .root {
-    -fx-font-family: "Segoe UI", "Microsoft YaHei UI", "Arial", sans-serif;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", "Arial", sans-serif;
     -fx-font-size: 13px;
     -fx-background-color: #f4f6f9;
 }

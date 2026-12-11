@@ -28,7 +28,7 @@ import java.util.List;
  */
 public class ClubService {
 
-    public static final String RESTRICTED_MEDICAL_MASK = "*** 仅限队医查看 ***";
+    public static final String RESTRICTED_MEDICAL_MASK = "*** Restricted: HealthCoach Only ***";
 
     private final DataStore dataStore;
 
