@@ -12,7 +12,7 @@ This implementation is aligned with the project's UML Class Diagram, Use Case Di
 The application uses a clean, readable layered architecture designed for maintainability and clear code walkthroughs:
 
 - **`com.football.model`** — Core domain entities, abstract inheritance hierarchies, enums, and Composition / Aggregation relationships.
-- **`com.football.repository`** — Singleton in-memory `DataStore` implementing the `DataRepository` persistence interface, plus a JDBC-ready `DatabaseConfig` placeholder for PostgreSQL / Google Cloud SQL integration.
+- **`com.football.repository`** — `PostgresRepository` (pure PostgreSQL JDBC with automatic schema initialization) coordinated by the Singleton `DataStore` with smooth fallback to Offline Demo Mode.
 - **`com.football.service`** — Role-based business services (`AuthService`, `ClubService`, `TournamentService`) enforcing role boundaries (NFR-01), medical data privacy (NFR-02), and append-only historical records (NFR-05).
 - **`com.football.ui`** — Pure native JavaFX desktop views (`LoginView`, `DashboardView`, `OverviewTab`, and one dedicated class per role workspace).
 
@@ -39,7 +39,7 @@ The application uses a clean, readable layered architecture designed for maintai
 - **Packaging**: `javafx-maven-plugin` & `maven-shade-plugin` (standalone runnable shaded JAR)
 - **Testing**: JUnit 5
 - **Version Control**: Git / GitHub
-- **Database Extension Hook**: `DataRepository` & `DatabaseConfig` ready for PostgreSQL / Google Cloud SQL JDBC
+- **Database**: Google Cloud SQL (PostgreSQL via `org.postgresql:postgresql` JDBC driver, pure `PreparedStatement`) with automatic offline in-memory fallback
 
 ---
 
@@ -66,6 +66,17 @@ All 6 demo accounts are pre-loaded and pre-verified at startup. The login screen
 - JDK 21 (`java -version`)
 - Apache Maven 3.8+ (`mvn -version`)
 
+### Configure Google Cloud SQL (Optional — Multi-User Sync)
+Copy `db.properties.example` to `db.properties` in the project root (or `src/main/resources/db.properties`) and fill in your PostgreSQL connection details:
+```properties
+db.url=jdbc:postgresql://<CLOUD_SQL_IP>:5432/football_club?sslmode=require
+db.user=postgres
+db.password=YOUR_PASSWORD
+```
+- On startup, `PostgresRepository` automatically creates all 10 relational tables (`users`, `teams`, `players`, `coaches`, `staff`, `contracts`, `tournaments`, `matches`, `card_records`, `transfer_records`) and seeds the default demo dataset if `users` is empty.
+- The top bar displays a live status badge (**`Cloud SQL Connected`** in green or **`Offline Demo Mode`** in orange) and a **`Refresh Data`** button to pull updates made by other online users.
+- Note: `db.properties` is listed in `.gitignore` and is never committed to GitHub.
+
 ### Run Locally in Development Mode
 ```bash
 mvn clean javafx:run
@@ -87,17 +98,19 @@ java -jar target/football-club-management-1.0-SNAPSHOT-shaded.jar
 ```text
 .
 ├── doc/                          # UML class diagram, use case diagram, SRS, presentation slides
+├── db.properties.example         # Template for Google Cloud SQL (PostgreSQL) configuration
 ├── pom.xml                       # Maven dependencies, javafx-maven-plugin & maven-shade-plugin
 ├── README.md                     # Project documentation
-├── .gitignore                    # Ignored Maven build outputs, IDE & secret config files
+├── .gitignore                    # Ignored Maven build outputs, IDE & secret config files (incl. db.properties)
 └── src/main/
     ├── java/com/football/
     │   ├── Launcher.java         # Non-Application main entry point for shaded executable JAR
     │   ├── MainApp.java          # JavaFX Application entry point
     │   ├── model/                # 4 Enums + 17 Domain & Role Entity classes
-    │   ├── repository/           # DataStore (Singleton), DataRepository, DatabaseConfig
+    │   ├── repository/           # DataStore, PostgresRepository, DataRepository, DatabaseConfig
     │   ├── service/              # AuthService, ClubService, TournamentService
     │   └── ui/                   # LoginView, DashboardView, OverviewTab & 6 Role Tabs
     └── resources/
+        ├── db.properties.example # Classpath database config template
         └── style.css             # Desktop UI stylesheet
 ```

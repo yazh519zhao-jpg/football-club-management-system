@@ -53,9 +53,10 @@ public class MainApp extends Application {
                 authService,
                 clubService,
                 tournamentService,
+                this::showDashboardView,
                 this::showLoginView
         );
-        setSceneContent(dashboardView.createView(), 1200, 760);
+        setSceneContent(dashboardView.createView(), 1240, 760);
     }
 
     private void setSceneContent(Parent root, double width, double height) {

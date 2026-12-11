@@ -67,4 +67,21 @@ public final class UiHelper {
         badge.setStyle("-fx-background-color: " + bgColor + ";");
         return badge;
     }
+
+    public static Label createStorageBadge(boolean cloudConnected) {
+        Label badge = new Label();
+        badge.getStyleClass().add("role-badge");
+        updateStorageBadge(badge, cloudConnected);
+        return badge;
+    }
+
+    public static void updateStorageBadge(Label badge, boolean cloudConnected) {
+        if (cloudConnected) {
+            badge.setText("Cloud SQL Connected");
+            badge.setStyle("-fx-background-color: #2f855a;");
+        } else {
+            badge.setText("Offline Demo Mode");
+            badge.setStyle("-fx-background-color: #dd6b20;");
+        }
+    }
 }

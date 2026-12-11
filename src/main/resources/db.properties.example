@@ -1,0 +1,5 @@
+# Copy this file to db.properties and fill in your Google Cloud SQL (PostgreSQL) credentials.
+# Never commit db.properties with real passwords to Git.
+db.url=jdbc:postgresql://YOUR_CLOUD_SQL_HOST:5432/football_club?sslmode=require
+db.user=postgres
+db.password=CHANGE_ME

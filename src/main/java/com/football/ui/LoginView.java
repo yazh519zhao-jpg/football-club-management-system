@@ -10,6 +10,7 @@ import com.football.model.Staff;
 import com.football.model.SubCoach;
 import com.football.model.TeamCoach;
 import com.football.model.User;
+import com.football.repository.DataStore;
 import com.football.service.AuthService;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -60,7 +61,8 @@ public class LoginView {
         title.getStyleClass().add("app-title");
         Label subtitle = new Label("Role-Based Desktop Portal  |  Java 21 + JavaFX");
         subtitle.getStyleClass().add("app-subtitle");
-        banner.getChildren().addAll(title, subtitle);
+        Label storageBadge = UiHelper.createStorageBadge(DataStore.getInstance().isCloudConnected());
+        banner.getChildren().addAll(title, subtitle, storageBadge);
         root.setTop(banner);
 
         // Center card with Sign In and Register tabs

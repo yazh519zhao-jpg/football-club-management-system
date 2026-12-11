@@ -26,12 +26,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Singleton in-memory data center holding all entities and realistic startup demo data.
- * Implements DataRepository so a PostgreSQL / Google Cloud SQL backend can be connected cleanly later.
+ * Singleton data center coordinating live Google Cloud SQL (PostgreSQL JDBC) persistence
+ * with automatic smooth fallback to Offline Demo Mode when Cloud SQL is unreachable.
  */
 public class DataStore implements DataRepository {
 
     private static DataStore instance;
+
+    private final PostgresRepository postgresRepository = new PostgresRepository();
+    private boolean cloudConnected = false;
 
     private final List<User> users = new ArrayList<>();
     private final List<Team> teams = new ArrayList<>();
@@ -61,6 +64,29 @@ public class DataStore implements DataRepository {
     }
 
     /**
+     * Returns true when live Google Cloud SQL persistence is active.
+     */
+    public boolean isCloudConnected() {
+        return cloudConnected;
+    }
+
+    public String getStorageStatusLabel() {
+        return cloudConnected ? "Cloud SQL Connected" : "Offline Demo Mode";
+    }
+
+    public String getLastStorageError() {
+        return postgresRepository.getLastError();
+    }
+
+    /**
+     * Pulls the latest synchronized state from Cloud SQL (or retries connection if offline).
+     */
+    public synchronized boolean refreshFromCloud() {
+        loadAll();
+        return cloudConnected;
+    }
+
+    /**
      * Generates a simple sequential ID with the given prefix (e.g., "P-101").
      */
     public synchronized String nextId(String prefix) {
@@ -71,7 +97,63 @@ public class DataStore implements DataRepository {
     /**
      * Resets all in-memory lists and reloads the default demo data.
      */
-    public void resetToDemoData() {
+    public synchronized void resetToDemoData() {
+        clearLocalLists();
+        idCounter = 100;
+        initDemoData();
+        saveAll();
+    }
+
+    @Override
+    public synchronized void loadAll() {
+        DatabaseConfig.reloadConfig();
+
+        if (DatabaseConfig.isConfigured()) {
+            try {
+                boolean isEmpty = postgresRepository.connectAndCheckEmpty();
+                if (isEmpty) {
+                    clearLocalLists();
+                    idCounter = 100;
+                    initDemoData();
+                    postgresRepository.copyFrom(this);
+                    postgresRepository.saveAll();
+                    cloudConnected = postgresRepository.isConnected();
+                    System.out.println("[Cloud SQL] Empty database detected: seeded initial demo dataset.");
+                } else {
+                    postgresRepository.loadAll();
+                    copyFrom(postgresRepository);
+                    syncIdCounterFromLoadedData();
+                    cloudConnected = postgresRepository.isConnected();
+                    System.out.println("[Cloud SQL] Loaded live data (" + users.size() + " users, "
+                            + teams.size() + " teams, " + matches.size() + " matches).");
+                }
+                return;
+            } catch (Exception ex) {
+                cloudConnected = false;
+                System.err.println("[Storage] Cloud SQL unavailable (" + ex.getMessage()
+                        + "). Falling back to Offline Demo Mode.");
+            }
+        } else {
+            cloudConnected = false;
+        }
+
+        if (users.isEmpty()) {
+            clearLocalLists();
+            idCounter = 100;
+            initDemoData();
+        }
+    }
+
+    @Override
+    public synchronized void saveAll() {
+        if (cloudConnected) {
+            postgresRepository.copyFrom(this);
+            postgresRepository.saveAll();
+            cloudConnected = postgresRepository.isConnected();
+        }
+    }
+
+    private void clearLocalLists() {
         users.clear();
         teams.clear();
         players.clear();
@@ -82,27 +164,66 @@ public class DataStore implements DataRepository {
         transferRecords.clear();
         cardRecords.clear();
         contracts.clear();
-        idCounter = 100;
-        initDemoData();
     }
 
-    @Override
-    public void loadAll() {
-        if (DatabaseConfig.isUseDatabase()) {
-            // Future PostgreSQL JDBC loading hook
-            System.out.println("Database mode enabled: loadAll() ready for PostgreSQL JDBC implementation.");
-            return;
-        }
-        if (users.isEmpty()) {
-            initDemoData();
-        }
+    private void copyFrom(DataRepository source) {
+        clearLocalLists();
+        users.addAll(source.getUsers());
+        teams.addAll(source.getTeams());
+        players.addAll(source.getPlayers());
+        coaches.addAll(source.getCoaches());
+        staffList.addAll(source.getStaffList());
+        tournaments.addAll(source.getTournaments());
+        matches.addAll(source.getMatches());
+        transferRecords.addAll(source.getTransferRecords());
+        cardRecords.addAll(source.getCardRecords());
+        contracts.addAll(source.getContracts());
     }
 
-    @Override
-    public void saveAll() {
-        if (DatabaseConfig.isUseDatabase()) {
-            // Future PostgreSQL JDBC persistence hook
-            System.out.println("Database mode enabled: saveAll() ready for PostgreSQL JDBC implementation.");
+    private void syncIdCounterFromLoadedData() {
+        int maxId = 100;
+        for (User u : users) {
+            maxId = Math.max(maxId, extractTrailingNumber(u.getUserId()));
+        }
+        for (Team t : teams) {
+            maxId = Math.max(maxId, extractTrailingNumber(t.getTeamId()));
+        }
+        for (Player p : players) {
+            maxId = Math.max(maxId, extractTrailingNumber(p.getPlayerId()));
+        }
+        for (Coach c : coaches) {
+            maxId = Math.max(maxId, extractTrailingNumber(c.getCoachId()));
+        }
+        for (Staff s : staffList) {
+            maxId = Math.max(maxId, extractTrailingNumber(s.getStaffId()));
+        }
+        for (Contract c : contracts) {
+            maxId = Math.max(maxId, extractTrailingNumber(c.getContractId()));
+        }
+        for (Tournament t : tournaments) {
+            maxId = Math.max(maxId, extractTrailingNumber(t.getTournamentId()));
+        }
+        for (Match m : matches) {
+            maxId = Math.max(maxId, extractTrailingNumber(m.getMatchId()));
+        }
+        for (TransferRecord tr : transferRecords) {
+            maxId = Math.max(maxId, extractTrailingNumber(tr.getTransferId()));
+        }
+        idCounter = maxId;
+    }
+
+    private int extractTrailingNumber(String id) {
+        if (id == null) {
+            return 0;
+        }
+        int dash = id.lastIndexOf('-');
+        if (dash < 0 || dash == id.length() - 1) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(id.substring(dash + 1));
+        } catch (NumberFormatException ignored) {
+            return 0;
         }
     }
 
