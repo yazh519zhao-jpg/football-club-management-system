@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Club &amp; Tournament Management System</title>
+    <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- LOGIN & REGISTRATION VIEW -->
+    <div id="login-screen" class="screen">
+        <header class="top-bar top-bar-centered">
+            <div class="brand-title">Football Club &amp; Tournament Management System</div>
+            <div class="brand-subtitle">Role-Based Web Portal &nbsp;|&nbsp; Java 21 + Javalin + Google Cloud SQL</div>
+            <div class="badge-row">
+                <span id="login-storage-badge" class="badge badge-offline">Checking Storage...</span>
+            </div>
+        </header>
+
+        <main class="login-container">
+            <div class="card">
+                <div class="subtab-bar">
+                    <button type="button" class="subtab-btn active" data-auth-tab="signin">Sign In (FR-03)</button>
+                    <button type="button" class="subtab-btn" data-auth-tab="register">Register &amp; Verify Email (FR-01, FR-02)</button>
+                </div>
+
+                <!-- Sign In Panel -->
+                <div id="auth-signin-panel" class="auth-panel">
+                    <h2 class="section-title">Account Login</h2>
+                    <form id="login-form" class="form-stack">
+                        <div class="form-row">
+                            <label for="login-email">Email</label>
+                            <input id="login-email" type="email" placeholder="e.g. admin@club.com" required>
+                        </div>
+                        <div class="form-row">
+                            <label for="login-password">Password</label>
+                            <input id="login-password" type="password" placeholder="Default: 123456" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+                    </form>
+
+                    <hr class="divider">
+
+                    <h3 class="quick-title">Demo Quick Login (One-Click Role Switch)</h3>
+                    <div class="quick-grid">
+                        <button type="button" class="quick-btn" data-email="admin@club.com">
+                            <strong>Administrator</strong><span>admin@club.com</span>
+                        </button>
+                        <button type="button" class="quick-btn" data-email="manager@club.com">
+                            <strong>ClubManager</strong><span>manager@club.com</span>
+                        </button>
+                        <button type="button" class="quick-btn" data-email="referee@club.com">
+                            <strong>Referee</strong><span>referee@club.com</span>
+                        </button>
+                        <button type="button" class="quick-btn" data-email="coach@club.com">
+                            <strong>TeamCoach</strong><span>coach@club.com</span>
+                        </button>
+                        <button type="button" class="quick-btn" data-email="subcoach@club.com">
+                            <strong>SubCoach</strong><span>subcoach@club.com</span>
+                        </button>
+                        <button type="button" class="quick-btn" data-email="doctor@club.com">
+                            <strong>HealthCoach</strong><span>doctor@club.com</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Register & Email Verification Panel -->
+                <div id="auth-register-panel" class="auth-panel hidden">
+                    <h2 class="section-title">Step 1: Register New Account (FR-01)</h2>
+                    <form id="register-form" class="form-grid-2">
+                        <input id="reg-name" type="text" placeholder="Full Name" required>
+                        <input id="reg-email" type="email" placeholder="Email (e.g. newuser@club.com)" required>
+                        <input id="reg-password" type="password" placeholder="Password" required>
+                        <select id="reg-role">
+                            <option value="ClubManager">ClubManager</option>
+                            <option value="Administrator">Administrator</option>
+                            <option value="Referee">Referee</option>
+                            <option value="TeamCoach">TeamCoach</option>
+                            <option value="SubCoach">SubCoach</option>
+                            <option value="HealthCoach">HealthCoach</option>
+                            <option value="Staff">Staff</option>
+                            <option value="Player">Player</option>
+                        </select>
+                        <button type="submit" class="btn btn-secondary span-2">Register &amp; Generate Verification Token</button>
+                    </form>
+                    <div id="reg-token-banner" class="info-banner hidden"></div>
+
+                    <hr class="divider">
+
+                    <h2 class="section-title">Step 2: Validate Email Token (FR-02)</h2>
+                    <form id="validate-form" class="inline-form">
+                        <input id="val-email" type="email" placeholder="Registered Email" required>
+                        <input id="val-token" type="text" placeholder="Verification Token (VERIFY-XXXXXX)" required>
+                        <button type="submit" class="btn btn-primary">Validate Email</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboard-screen" class="screen hidden">
+        <header class="top-bar top-bar-flex">
+            <div>
+                <div class="brand-title">Football Club &amp; Tournament Management System</div>
+                <div class="brand-subtitle">Role-Based Operations Dashboard</div>
+            </div>
+            <div class="top-bar-actions">
+                <span id="dash-storage-badge" class="badge badge-offline">Offline Demo Mode</span>
+                <button id="refresh-data-btn" type="button" class="btn btn-secondary">Refresh Data</button>
+                <span id="dash-user-name" class="user-label">Signed in as: -</span>
+                <span id="dash-role-badge" class="badge">Role</span>
+                <button id="logout-btn" type="button" class="btn btn-danger">Switch Account / Logout</button>
+            </div>
+        </header>
+
+        <nav id="main-tabs" class="main-tab-bar"></nav>
+
+        <main id="dashboard-content" class="dashboard-main"></main>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

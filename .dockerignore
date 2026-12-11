@@ -1,0 +1,11 @@
+.git/
+target/
+doc/
+.idea/
+.vscode/
+*.iml
+db.properties
+src/main/resources/db.properties
+.env
+*.env
+*.log

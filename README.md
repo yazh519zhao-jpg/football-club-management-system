@@ -36,6 +36,8 @@ The application uses a clean, readable layered architecture designed for maintai
 - **Language**: Java 21 (LTS)
 - **Build Tool**: Apache Maven 3.8+
 - **Desktop GUI**: JavaFX 21 (`javafx-controls`, `javafx-fxml`, pure native JavaFX components)
+- **Lightweight Web Portal**: Javalin 6.x + Jackson + static HTML/CSS/JS (`src/main/resources/web/`, zero Node.js build step)
+- **Container & Cloud Deployment**: Multi-stage `Dockerfile` ready for Google Cloud Run
 - **Packaging**: `javafx-maven-plugin` & `maven-shade-plugin` (standalone runnable shaded JAR)
 - **Testing**: JUnit 5
 - **Version Control**: Git / GitHub
@@ -82,13 +84,27 @@ db.password=YOUR_PASSWORD
 mvn clean javafx:run
 ```
 
-### Package as a Standalone Executable Desktop JAR
+### Package as a Standalone Executable JAR (Desktop + Web)
 ```bash
 mvn clean package
 ```
-Once packaging completes, launch the generated shaded JAR directly:
+Once packaging completes, you can launch either the **JavaFX Desktop App** or the **Javalin Web Portal**:
+
 ```bash
+# 1. Launch JavaFX Desktop Application
 java -jar target/football-club-management-1.0-SNAPSHOT-shaded.jar
+
+# 2. Launch Lightweight Web Portal (default http://localhost:8080, or set PORT env var)
+java -cp target/football-club-management-1.0-SNAPSHOT-shaded.jar com.football.WebMain
+```
+
+### Deploy Web Portal to Google Cloud Run
+```bash
+gcloud run deploy football-club-portal \
+  --source . \
+  --region europe-west9 \
+  --allow-unauthenticated \
+  --set-env-vars "FOOTBALL_DB_URL=jdbc:postgresql://<CLOUD_SQL_IP>:5432/football_club?sslmode=require,FOOTBALL_DB_USER=postgres,FOOTBALL_DB_PASSWORD=<YOUR_PASSWORD>"
 ```
 
 ---
@@ -98,19 +114,23 @@ java -jar target/football-club-management-1.0-SNAPSHOT-shaded.jar
 ```text
 .
 ├── doc/                          # UML class diagram, use case diagram, SRS, presentation slides
+├── Dockerfile                    # Multi-stage container build for Google Cloud Run
+├── .dockerignore                 # Excludes local target/, .git/, and db.properties from image
 ├── db.properties.example         # Template for Google Cloud SQL (PostgreSQL) configuration
-├── pom.xml                       # Maven dependencies, javafx-maven-plugin & maven-shade-plugin
+├── pom.xml                       # Maven dependencies (JavaFX, PostgreSQL JDBC, Javalin 6)
 ├── README.md                     # Project documentation
 ├── .gitignore                    # Ignored Maven build outputs, IDE & secret config files (incl. db.properties)
 └── src/main/
     ├── java/com/football/
-    │   ├── Launcher.java         # Non-Application main entry point for shaded executable JAR
-    │   ├── MainApp.java          # JavaFX Application entry point
+    │   ├── Launcher.java         # Non-Application main entry point for shaded desktop JAR
+    │   ├── MainApp.java          # JavaFX Desktop Application entry point
+    │   ├── WebMain.java          # Lightweight Javalin 6.x Web Portal entry point (Cloud Run ready)
     │   ├── model/                # 4 Enums + 17 Domain & Role Entity classes
     │   ├── repository/           # DataStore, PostgresRepository, DataRepository, DatabaseConfig
     │   ├── service/              # AuthService, ClubService, TournamentService
-    │   └── ui/                   # LoginView, DashboardView, OverviewTab & 6 Role Tabs
+    │   └── ui/                   # JavaFX LoginView, DashboardView, OverviewTab & 6 Role Tabs
     └── resources/
         ├── db.properties.example # Classpath database config template
-        └── style.css             # Desktop UI stylesheet
+        ├── style.css             # JavaFX Desktop UI stylesheet
+        └── web/                  # Static Web Portal (index.html, app.css, app.js)
 ```
