@@ -1,0 +1,42 @@
+# Maven build outputs
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# IDE & Editor configurations
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Office temporary lock files
+~$*
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# Sensitive database credentials & local environment files
+db.properties
+application-local.properties
+.env
+*.env
+secrets/
